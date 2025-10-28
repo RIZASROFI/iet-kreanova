@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Prediksi - Corn Disease Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --accent-color: #8bc34a;
+            --light-color: #f1f8e9;
+            --dark-color: #1b5e20;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-color) 0%, #e8f5e9 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(to right, var(--dark-color), var(--primary-color));
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .result-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin: 50px auto;
+            max-width: 800px;
+        }
+        
+        .result-image {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-height: 400px;
+            object-fit: cover;
+        }
+        
+        .prediction-card {
+            border-left: 5px solid var(--primary-color);
+            background-color: #f9fdf8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        .btn-outline-custom {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-custom:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .confidence-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .treatment-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .treatment-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .result-container {
+                padding: 20px;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-leaf me-2"></i>
+                Corn Disease Detector
+            </a>
+        </div>
+    </nav>
+
+    <!-- Result Section -->
+    <div class="container">
+        <div class="result-container">
+            <h1 class="text-center mb-4">
+                <i class="fas fa-clipboard-check me-2 text-primary"></i>
+                Hasil Prediksi Penyakit Daun Jagung
+            </h1>
+            
+            {% if error %}
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ error }}
+                </div>
+                <div class="text-center mt-4">
+                    <a href="/" class="btn btn-primary-custom">
+                        <i class="fas fa-arrow-left me-2"></i>Kembali
+                    </a>
+                </div>
+            {% else %}
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="text-center">
+                            <img src="{{ url_for('uploaded_file', filename=image_url) }}" class="result-image img-fluid" alt="Gambar Daun Jagung">
+                            <p class="text-muted mt-2">Gambar yang diunggah</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prediction-card">
+                            <h3 class="mb-3">Hasil Deteksi</h3>
+                            <h4 class="text-primary">{{ prediction }}</h4>
+                            
+                            <div class="mt-4">
+                                <div class="d-flex justify-content-between">
+                                    <span>Tingkat Keyakinan:</span>
+                                    <span><strong>{{ confidence }}</strong></span>
+                                </div>
+                                <div class="confidence-bar mt-2">
+                                    <div class="confidence-fill" style="width: {{ confidence.split('%')[0] }}%;"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <p class="mb-2"><strong>Status:</strong> 
+                                    {% if "Sehat" in prediction %}
+                                        <span class="badge bg-success">Aman</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Perlu Perhatian</span>
+                                    {% endif %}
+                                </p>
+                                <p class="mb-0"><strong>Waktu Analisis:</strong> {{ processing_time if processing_time else "< 5 detik" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Treatment Recommendation -->
+                <div class="treatment-card">
+                    <h4 class="treatment-title">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Rekomendasi Penanganan
+                    </h4>
+                    {% if "Hawar" in prediction %}
+                        <p>Penyakit hawar daun disebabkan oleh jamur <em>Exserohilum turcicum</em>. Rekomendasi penanganan:</p>
+                        <ul>
+                            <li>Gunakan fungisida yang mengandung azoxystrobin atau propiconazole</li>
+                            <li>Rotasi tanaman dengan tanaman non-sereal</li>
+                            <li>Buang dan hancurkan sisa tanaman yang terinfeksi</li>
+                            <li>Gunakan varietas jagung yang tahan penyakit</li>
+                        </ul>
+                    {% elif "Karat" in prediction %}
+                        <p>Penyakit karat daun disebabkan oleh jamur <em>Puccinia sorghi</em>. Rekomendasi penanganan:</p>
+                        <ul>
+                            <li>Aplikasikan fungisida pada tahap awal infeksi</li>
+                            <li>Gunakan varietas jagung yang tahan karat</li>
+                            <li>Hindari penanaman terlalu rapat untuk meningkatkan sirkulasi udara</li>
+                            <li>Rotasi tanaman dengan tanaman non-inang</li>
+                        </ul>
+                    {% elif "Bercak" in prediction %}
+                        <p>Penyakit bercak daun disebabkan oleh jamur <em>Cercospora zeae-maydis</em>. Rekomendasi penanganan:</p>
+                        <ul>
+                            <li>Gunakan fungisida yang efektif pada tahap awal perkembangan penyakit</li>
+                            <li>Rotasi tanaman dengan tanaman non-sereal minimal 1 tahun</li>
+                            <li>Pengolahan tanah untuk mengubur sisa tanaman terinfeksi</li>
+                            <li>Pemupukan berimbang untuk meningkatkan ketahanan tanaman</li>
+                        </ul>
+                    {% elif "Sehat" in prediction %}
+                        <p>Tanaman jagung Anda dalam kondisi sehat. Untuk menjaga kesehatan tanaman:</p>
+                        <ul>
+                            <li>Teruskan praktik budidaya yang baik</li>
+                            <li>Pantau tanaman secara berkala untuk deteksi dini masalah</li>
+                            <li>Lakukan rotasi tanaman untuk mencegah penumpukan patogen</li>
+                            <li>Pertahankan keseimbangan nutrisi tanah</li>
+                        </ul>
+                    {% else %}
+                        <p>Untuk penanganan yang tepat, konsultasikan dengan ahli pertanian setempat.</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-center mt-5">
+                    <a href="/" class="btn btn-outline-custom me-3">
+                        <i class="fas fa-arrow-left me-2"></i>Deteksi Lagi
+                    </a>
+                    <button class="btn btn-primary-custom" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Cetak Hasil
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-5" style="background: linear-gradient(to right, var(--dark-color), var(--primary-color)); color: white; padding: 30px 0;">
+        <div class="container">
+            <div class="text-center">
+                <p>&copy; 2023 Corn Disease Detector. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corn Leaf Disease Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2e7d32;
+            --secondary-color: #4caf50;
+            --accent-color: #8bc34a;
+            --light-color: #f1f8e9;
+            --dark-color: #1b5e20;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-color) 0%, #e8f5e9 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .navbar-custom {
+            background: linear-gradient(to right, var(--dark-color), var(--primary-color));
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(43, 108, 47, 0.8), rgba(27, 94, 32, 0.9)), url('https://images.unsplash.com/photo-1592913402111-d7b3ac4a0edc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero-section p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+        
+        .upload-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 50px;
+            transition: transform 0.3s ease;
+        }
+        
+        .upload-container:hover {
+            transform: translateY(-5px);
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--accent-color);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f9fdf8;
+        }
+        
+        .upload-area:hover {
+            background-color: #f1f8e9;
+            border-color: var(--primary-color);
+        }
+        
+        .upload-icon {
+            font-size: 60px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border: none;
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        .feature-section {
+            padding: 60px 0;
+            background-color: white;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: var(--accent-color);
+        }
+        
+        .feature-icon {
+            font-size: 50px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            background: linear-gradient(to right, var(--dark-color), var(--primary-color));
+            color: white;
+            padding: 40px 0;
+            margin-top: 50px;
+        }
+        
+        .disease-info {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .info-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .info-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .info-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .info-list li i {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 60px 0;
+            }
+            
+            .hero-section h1 {
+                font-size: 2.2rem;
+            }
+            
+            .upload-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-leaf me-2"></i>
+                Corn Disease Detector
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Beranda</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Fitur</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">Tentang</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1>Deteksi Penyakit Daun Jagung</h1>
+            <p>Gunakan teknologi AI untuk mendeteksi penyakit pada daun jagung dengan cepat dan akurat. Unggah gambar daun jagung dan dapatkan diagnosis dalam hitungan detik.</p>
+            <a href="#upload" class="btn btn-light btn-lg">
+                <i class="fas fa-camera me-2"></i>Coba Sekarang
+            </a>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="upload-container">
+                    <h2 class="text-center mb-4">Unggah Gambar Daun Jagung</h2>
+                    <form action="/predict" method="post" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="file" class="form-label visually-hidden">Unggah Gambar</label>
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                                <h4>Seret & Lepas Gambar di Sini</h4>
+                                <p class="text-muted">atau klik untuk memilih file</p>
+                                <p class="text-muted small">Format yang didukung: JPG, PNG, JPEG (Maks. 5MB)</p>
+                                <input type="file" class="form-control d-none" id="file" name="file" accept="image/*" required>
+                            </div>
+                            <div id="previewContainer" class="mt-3 text-center d-none">
+                                <img id="previewImage" class="img-thumbnail" style="max-height: 200px;">
+                                <button type="button" id="removeImage" class="btn btn-sm btn-outline-danger mt-2">
+                                    <i class="fas fa-times me-1"></i>Hapus Gambar
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3">
+                            <i class="fas fa-search me-2"></i>Deteksi Penyakit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="feature-section">
+        <div class="container">
+            <h2 class="text-center mb-5">Mengapa Memilih Corn Disease Detector?</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-bolt feature-icon"></i>
+                        <h4>Cepat & Akurat</h4>
+                        <p>Mendeteksi penyakit dalam hitungan detik dengan akurasi tinggi menggunakan model AI terbaru.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-mobile-alt feature-icon"></i>
+                        <h4>Responsif</h4>
+                        <p>Akses dari perangkat apa saja - desktop, tablet, atau smartphone dengan tampilan yang optimal.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <i class="fas fa-seedling feature-icon"></i>
+                        <h4>Ramah Petani</h4>
+                        <p>Antarmuka yang sederhana dan mudah digunakan, dirancang khusus untuk membantu petani.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Disease Info Section -->
+    <section class="container mb-5">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="disease-info">
+                    <h4 class="info-title">Penyakit yang Dapat Dideteksi</h4>
+                    <ul class="info-list">
+                        <li><i class="fas fa-check-circle"></i> Hawar Daun (Northern Leaf Blight)</li>
+                        <li><i class="fas fa-check-circle"></i> Karat Daun (Common Rust)</li>
+                        <li><i class="fas fa-check-circle"></i> Bercak Daun (Gray Leaf Spot)</li>
+                        <li><i class="fas fa-check-circle"></i> Busuk Batang (Stalk Rot)</li>
+                        <li><i class="fas fa-check-circle"></i> Daun Sehat (Healthy)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="disease-info">
+                    <h4 class="info-title">Tips Pengambilan Gambar</h4>
+                    <ul class="info-list">
+                        <li><i class="fas fa-lightbulb"></i> Pastikan pencahayaan cukup</li>
+                        <li><i class="fas fa-lightbulb"></i> Fokus pada area daun yang terkena penyakit</li>
+                        <li><i class="fas fa-lightbulb"></i> Hindari bayangan yang mengganggu</li>
+                        <li><i class="fas fa-lightbulb"></i> Ambil gambar dari berbagai sudut jika perlu</li>
+                        <li><i class="fas fa-lightbulb"></i> Gunakan resolusi gambar yang baik</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-leaf me-2"></i>Corn Disease Detector</h5>
+                    <p>Solusi teknologi untuk mendukung pertanian modern dan berkelanjutan.</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Tautan Cepat</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white text-decoration-none">Beranda</a></li>
+                        <li><a href="#features" class="text-white text-decoration-none">Fitur</a></li>
+                        <li><a href="#about" class="text-white text-decoration-none">Tentang</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Kontak</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i>info@corndetector.id</li>
+                        <li><i class="fas fa-phone me-2"></i>+62 21 1234 5678</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.2);">
+            <div class="text-center">
+                <p>&copy; 2023 Corn Disease Detector. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Upload area functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('file');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const removeImageBtn = document.getElementById('removeImage');
+        const uploadForm = document.getElementById('uploadForm');
+        
+        // Click on upload area triggers file input
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        // Handle file selection
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                    uploadArea.style.display = 'none';
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        // Remove image and reset form
+        removeImageBtn.addEventListener('click', function() {
+            fileInput.value = '';
+            previewContainer.classList.add('d-none');
+            uploadArea.style.display = 'block';
+        });
+        
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('bg-light');
+        });
+        
+        uploadArea.addEventListener('dragleave', function() {
+            this.classList.remove('bg-light');
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('bg-light');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                    uploadArea.style.display = 'none';
+                }
+                
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        });
+    </script>
+</body>
+</html>
